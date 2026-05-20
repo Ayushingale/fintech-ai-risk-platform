@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import EventAnalysisModal from './EventAnalysisModal';
 import {
   Container,
   Grid,
@@ -168,7 +169,11 @@ const Dashboard = () => {
     return localStorage.getItem('userType') || 'bank';
   });
   const [viewMode, setViewMode] = useState('sector');
-  
+
+  // 🔍 EVENT ANALYSIS MODAL
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
+
   // 🚨 CRITICAL ALERTS PAGINATION
   const [showAllCritical, setShowAllCritical] = useState(false);
 
@@ -375,11 +380,13 @@ const Dashboard = () => {
 
   return (
     <Fade in={animate} timeout={800}>
-      <Box sx={{ bgcolor: bgColor, minHeight: '100vh', py: 4, transition: 'background-color 0.3s ease' }}>
+      <div>
+        <Box sx={{ bgcolor: bgColor, minHeight: '100vh', py: 4, transition: 'background-color 0.3s ease' }}>
         <Container maxWidth="xl">
           {/* 🎯 HEADER */}
           <Grow in={animate} timeout={600}>
-            <Paper elevation={darkMode ? 4 : 1} sx={{ p: 3, mb: 4, borderRadius: 3, bgcolor: paperBg, border: `1px solid ${borderColor}` }}>
+            <div>
+              <Paper elevation={darkMode ? 4 : 1} sx={{ p: 3, mb: 4, borderRadius: 3, bgcolor: paperBg, border: `1px solid ${borderColor}` }}>
               <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                 <Box display="flex" alignItems="center" gap={2}>
                   <Avatar sx={{ bgcolor: theme.palette.primary.main, width: 48, height: 48 }}>
@@ -442,6 +449,20 @@ const Dashboard = () => {
                   </FormControl>
 
                   <Button
+                    variant="outlined"
+                    startIcon={<Assessment />}
+                    onClick={() => navigate('/sandbox')}
+                    sx={{
+                      borderRadius: 2, px: 3,
+                      borderColor: '#6366f1',
+                      color: '#6366f1',
+                      '&:hover': { bgcolor: 'rgba(99,102,241,0.08)', borderColor: '#4f46e5' },
+                    }}
+                  >
+                    Policy Sandbox
+                  </Button>
+
+                  <Button
                     variant="contained"
                     startIcon={<Refresh />}
                     onClick={loadData}
@@ -488,7 +509,8 @@ const Dashboard = () => {
                 </ButtonGroup>
               </Box>
             </Paper>
-          </Grow>
+          </div>
+        </Grow>
 
           {/* 📊 STATS CARDS */}
           <Grid container spacing={3} mb={4}>
@@ -522,8 +544,7 @@ const Dashboard = () => {
                 subtitle: 'Normal activity'
               },
             ].map((card, index) => (
-              <Grow in={animate} timeout={500 + index * 100} key={card.label}>
-                <Grid item xs={12} sm={6} md={3}>
+              <Grid size={{ xs: 12, sm: 6, md: 3 }} key={card.label}>
                   <Card elevation={darkMode ? 4 : 1} sx={{
                     borderRadius: 3,
                     bgcolor: paperBg,
@@ -551,16 +572,16 @@ const Dashboard = () => {
                     </CardContent>
                   </Card>
                 </Grid>
-              </Grow>
             ))}
           </Grid>
 
           {/* 📊 CHARTS */}
           <Grid container spacing={3} mb={4}>
             {/* RISK DISTRIBUTION */}
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <Grow in={animate} timeout={900}>
-                <Paper elevation={darkMode ? 4 : 1} sx={{ p: 3, borderRadius: 3, bgcolor: paperBg, border: `1px solid ${borderColor}` }}>
+                <div>
+                  <Paper elevation={darkMode ? 4 : 1} sx={{ p: 3, borderRadius: 3, bgcolor: paperBg, border: `1px solid ${borderColor}` }}>
                   <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                     <Box display="flex" alignItems="center" gap={1}>
                       <PieChartIcon sx={{ color: textSecondary }} />
@@ -610,13 +631,15 @@ const Dashboard = () => {
                     ))}
                   </Box>
                 </Paper>
+                </div>
               </Grow>
             </Grid>
 
             {/* EVENTS BY TYPE */}
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <Grow in={animate} timeout={1000}>
-                <Paper elevation={darkMode ? 4 : 1} sx={{ p: 3, borderRadius: 3, bgcolor: paperBg, border: `1px solid ${borderColor}` }}>
+                <div>
+                  <Paper elevation={darkMode ? 4 : 1} sx={{ p: 3, borderRadius: 3, bgcolor: paperBg, border: `1px solid ${borderColor}`, height: '100%' }}>
                   <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                     <Box display="flex" alignItems="center" gap={1}>
                       <BarChartIcon sx={{ color: textSecondary }} />
@@ -639,13 +662,15 @@ const Dashboard = () => {
                     </BarChart>
                   </ResponsiveContainer>
                 </Paper>
+                </div>
               </Grow>
             </Grid>
 
             {/* TREND CHART */}
-            <Grid item xs={12}>
+            <Grid size={{ xs: 12 }}>
               <Grow in={animate} timeout={1100}>
-                <Paper elevation={darkMode ? 4 : 1} sx={{ p: 3, borderRadius: 3, bgcolor: paperBg, border: `1px solid ${borderColor}` }}>
+                <div>
+                  <Paper elevation={darkMode ? 4 : 1} sx={{ p: 3, borderRadius: 3, bgcolor: paperBg, border: `1px solid ${borderColor}`, height: '100%' }}>
                   <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                     <Box display="flex" alignItems="center" gap={1}>
                       <Timeline sx={{ color: textSecondary }} />
@@ -669,6 +694,7 @@ const Dashboard = () => {
                     </ComposedChart>
                   </ResponsiveContainer>
                 </Paper>
+                </div>
               </Grow>
             </Grid>
           </Grid>
@@ -677,7 +703,8 @@ const Dashboard = () => {
           {filteredCriticalEvents.length > 0 && (
             <Box mb={4}>
               <Grow in={animate} timeout={1200}>
-                <Paper elevation={darkMode ? 4 : 1} sx={{ p: 3, borderRadius: 3, bgcolor: paperBg, border: `1px solid ${alpha(getRiskHexColor('critical'), 0.3)}` }}>
+                <div>
+                  <Paper elevation={darkMode ? 4 : 1} sx={{ p: 3, borderRadius: 3, bgcolor: paperBg, border: `1px solid ${alpha(getRiskHexColor('critical'), 0.3)}` }}>
                   <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                     <Box display="flex" alignItems="center" gap={2}>
                       <Badge badgeContent={filteredCriticalEvents.length} color="error">
@@ -715,7 +742,7 @@ const Dashboard = () => {
                   <Grid container spacing={2}>
                     {/* SHOW FIRST 3 OR ALL BASED ON STATE */}
                     {(showAllCritical ? filteredCriticalEvents : filteredCriticalEvents.slice(0, 3)).map((event) => (
-                      <Grid item xs={12} key={event.id}>
+                      <Grid size={{ xs: 12 }} key={event.id}>
                         <Alert
                           severity="error"
                           icon={<ErrorIcon />}
@@ -750,12 +777,14 @@ const Dashboard = () => {
                     </Box>
                   )}
                 </Paper>
+                </div>
               </Grow>
             </Box>
           )}
 
           {/* 📋 EVENTS TABLE - NO LIMIT! */}
           <Grow in={animate} timeout={1300}>
+            <div>
             <Paper elevation={darkMode ? 4 : 1} sx={{ p: 3, borderRadius: 3, bgcolor: paperBg, border: `1px solid ${borderColor}` }}>
               <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                 <Box display="flex" alignItems="center" gap={2}>
@@ -810,11 +839,20 @@ const Dashboard = () => {
                       searchedEvents.map((event) => {
                         const sectors = predictSectorImpact(event);
                         return (
-                          <TableRow key={event.id} hover sx={{ '&:hover': { bgcolor: hoverBg } }}>
+                          <TableRow key={event.id} hover
+                            onClick={() => { setSelectedEvent(event); setModalOpen(true); }}
+                            sx={{ '&:hover': { bgcolor: hoverBg }, cursor: 'pointer' }}>
                             <TableCell sx={{ color: textColor, maxWidth: 300 }}>
-                              <Typography noWrap variant="body2">
-                                {event.title}
-                              </Typography>
+                              <Box display="flex" alignItems="center" gap={1}>
+                                <Typography noWrap variant="body2" sx={{ flex: 1 }}>
+                                  {event.title}
+                                </Typography>
+                                <MuiTooltip title="Click for deep analysis" placement="top" arrow>
+                                  <span style={{ display: 'inline-flex' }}>
+                                    <Box sx={{ fontSize: 12, color: '#6366f1', whiteSpace: 'nowrap', fontWeight: 600, opacity: 0.7 }}>⚡ Analyze</Box>
+                                  </span>
+                                </MuiTooltip>
+                              </Box>
                             </TableCell>
                             <TableCell sx={{ color: textSecondary }}>{event.source}</TableCell>
                             <TableCell>
@@ -885,6 +923,7 @@ const Dashboard = () => {
                 </Table>
               </TableContainer>
             </Paper>
+            </div>
           </Grow>
 
           {/* FOOTER */}
@@ -895,6 +934,15 @@ const Dashboard = () => {
           </Box>
         </Container>
       </Box>
+
+      {/* Event Deep Analysis Modal */}
+      <EventAnalysisModal
+        open={modalOpen}
+        onClose={() => { setModalOpen(false); setSelectedEvent(null); }}
+        event={selectedEvent}
+        darkMode={darkMode}
+      />
+      </div>
     </Fade>
   );
 };

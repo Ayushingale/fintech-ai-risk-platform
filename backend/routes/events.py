@@ -156,3 +156,64 @@ async def get_event_history(days: int = 7, db: Session = Depends(get_db)):
     except Exception as e:
         print(f"History error: {e}")
         return {"error": str(e), "timeline": []}
+
+from pydantic import BaseModel
+
+# Global cached explainer — loads once, reused across all requests
+_explainer_cache = None
+
+def get_explainer():
+    global _explainer_cache
+    if _explainer_cache is None:
+        from ml.sandbox_shap_explainer import SandboxExplainer
+        _explainer_cache = SandboxExplainer()
+    return _explainer_cache
+
+class SandboxInput(BaseModel):
+    policy_text: str
+
+@router.post("/sandbox")
+async def evaluate_sandbox_policy(request: SandboxInput):
+    """Policy Maker Sandbox - Evaluate synthetic events"""
+    try:
+        explainer = get_explainer()
+        result = explainer.evaluate_policy(request.policy_text)
+        return result
+    except Exception as e:
+        import traceback
+        print(f"Sandbox error: {e}")
+        traceback.print_exc()
+        return {"error": str(e)}
+
+@router.get("/analyze/{event_id}")
+async def analyze_event(event_id: int, db: Session = Depends(get_db)):
+    """Deep analysis of a specific event from the dashboard"""
+    try:
+        event = db.query(models.NewsEvent).filter(models.NewsEvent.id == event_id).first()
+        if not event:
+            return {"error": "Event not found"}
+
+        # Build the text to analyze from event fields
+        text = f"{event.title or ''}. {event.description or ''}"
+        text = text.strip(". ").strip()
+        if not text:
+            return {"error": "Event has no content to analyze"}
+
+        explainer = get_explainer()
+        result = explainer.evaluate_policy(text)
+
+        # Enrich with existing DB metadata
+        result["event_metadata"] = {
+            "id": event.id,
+            "title": event.title,
+            "source": event.source,
+            "published_at": event.published_at.isoformat() if event.published_at else None,
+            "existing_risk_level": event.risk_level,
+            "existing_event_type": event.event_type,
+        }
+        return result
+    except Exception as e:
+        import traceback
+        print(f"Analyze event error: {e}")
+        traceback.print_exc()
+        return {"error": str(e)}

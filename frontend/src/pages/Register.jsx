@@ -119,7 +119,7 @@ const Register = () => {
 
             <form onSubmit={handleSubmit}>
               <Grid container spacing={2}>
-                <Grid item xs={12}>
+                <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
                     name="name"
@@ -137,7 +137,7 @@ const Register = () => {
                   />
                 </Grid>
 
-                <Grid item xs={12} md={6}>
+                <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
                     name="email"
@@ -156,7 +156,7 @@ const Register = () => {
                   />
                 </Grid>
 
-                <Grid item xs={12} md={6}>
+                <Grid size={{ xs: 12, md: 6 }}>
                   <TextField
                     fullWidth
                     name="company"
@@ -173,7 +173,7 @@ const Register = () => {
                   />
                 </Grid>
 
-                <Grid item xs={12}>
+                <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
                     name="password"
@@ -202,7 +202,7 @@ const Register = () => {
                   />
                 </Grid>
 
-                <Grid item xs={12}>
+                <Grid size={{ xs: 12 }}>
                   <FormControl component="fieldset" sx={{ width: '100%', mt: 1 }}>
                     <FormLabel component="legend" sx={{ mb: 1 }}>
                       👤 Select Your Industry

@@ -54,4 +54,26 @@ export const fetchEventHistory = async (days = 7) => {
   }
 };
 
+export const evaluateSandbox = async (policyText) => {
+  try {
+    const response = await api.post('/events/sandbox', { policy_text: policyText }, {
+      timeout: 60000, // 60s — first call loads SentenceBERT + SHAP models
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error evaluating policy:', error);
+    return { error: error.message };
+  }
+};
+
+export const analyzeEvent = async (eventId) => {
+  try {
+    const response = await api.get(`/events/analyze/${eventId}`, { timeout: 60000 });
+    return response.data;
+  } catch (error) {
+    console.error('Error analyzing event:', error);
+    return { error: error.message };
+  }
+};
+
 export default api;

@@ -200,7 +200,7 @@ const Reports = () => {
 
           <Grid container spacing={4}>
             {/* Export Section */}
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <Card elevation={0} sx={{ bgcolor: '#f8fafc', p: 3, height: '100%' }}>
                 <Typography variant="h6" fontWeight="600" gutterBottom>
                   <Download sx={{ mr: 1, verticalAlign: 'middle' }} />
@@ -250,7 +250,7 @@ const Reports = () => {
             </Grid>
 
             {/* Schedule Section */}
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <Card elevation={0} sx={{ bgcolor: '#f8fafc', p: 3, height: '100%' }}>
                 <Typography variant="h6" fontWeight="600" gutterBottom>
                   <Schedule sx={{ mr: 1, verticalAlign: 'middle' }} />
@@ -312,7 +312,7 @@ const Reports = () => {
 
             {/* Scheduled Reports List */}
             {scheduledReports.length > 0 && (
-              <Grid item xs={12}>
+              <Grid size={{ xs: 12 }}>
                 <Card elevation={0} sx={{ bgcolor: '#f8fafc', p: 3 }}>
                   <Typography variant="h6" fontWeight="600" gutterBottom>
                     Active Schedules

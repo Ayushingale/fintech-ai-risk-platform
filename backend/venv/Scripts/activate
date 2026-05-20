@@ -35,7 +35,7 @@ deactivate () {
 # unset irrelevant variables
 deactivate nondestructive
 
-VIRTUAL_ENV="C:\Users\Public\fintech_ai_project\backend\venv"
+VIRTUAL_ENV="C:\Users\Ayush\OneDrive\Documents\fintech_ai_project\backend\venv"
 export VIRTUAL_ENV
 
 _OLD_VIRTUAL_PATH="$PATH"

@@ -1,0 +1,64 @@
+# ====================================================================
+# Git Ignore Config - Fintech Financial Risk Intelligence Platform
+# ====================================================================
+
+# --- OS / System Files ---
+.DS_Store
+.DS_Store?
+ehthumbs.db
+Thumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# --- IDEs and Editors ---
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# --- Python / Backend Virtual Environments & Caches ---
+**/__pycache__/
+**/*.py[cod]
+**/*.$py.class
+**/.pytest_cache/
+**/.mypy_cache/
+backend/venv/
+backend/env/
+backend/.venv/
+backend/ENV/
+
+# --- Environment Variables & Secrets (CRITICAL) ---
+backend/.env
+backend/.env.local
+backend/.env.*.local
+frontend/.env.local
+frontend/.env.*.local
+
+# --- SQLite Databases (Created dynamically on startup) ---
+backend/*.db
+backend/*.sqlite3
+
+# --- Node / Frontend dependencies ---
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/lerna-debug.log*
+
+# --- Python Model checkpoints & temp logs ---
+backend/ml/*.log
+backend/ml/*.tmp
+backend/temp/
+backend/reports/*.pdf
+backend/reports/*.csv

@@ -176,7 +176,7 @@ const Settings = () => {
 
           <Grid container spacing={4}>
             {/* User Info Card */}
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <Card elevation={0} sx={{ bgcolor: '#f8fafc', p: 2 }}>
                 <CardContent>
                   <Box display="flex" alignItems="center" gap={2} mb={2}>
@@ -225,7 +225,7 @@ const Settings = () => {
             </Grid>
 
             {/* Preferences Form */}
-            <Grid item xs={12} md={8}>
+            <Grid size={{ xs: 12, md: 8 }}>
               <form onSubmit={handleSubmit}>
                 <Typography variant="h6" fontWeight="600" gutterBottom>
                   Industry & Risk Preferences

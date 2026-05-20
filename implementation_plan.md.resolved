@@ -1,0 +1,86 @@
+# Implementation Plan: Policy Maker Sandbox & Enhanced Event Insights
+
+This plan outlines the integration of the "Policy Maker Sandbox" and "Enhanced Event Insights" based on the "Financial Risk Impact Analyzer" methodology.
+
+## 1. Goal Description
+
+The project aims to integrate an advanced NLP and ML pipeline to assess synthetic events (Policy Notices draft) and real events using multiple models:
+- **spaCy** for Named Entity Recognition (Actor, Action, Object tuples)
+- **SentenceBERT** for generating event text embeddings and Sector Sensitivity scores via affinity matrices.
+- **XGBoost, Random Forest, and Logistic Regression** for predicting Event Type, Risk Severity, and Impact Duration (with probability calibration/confidence scores).
+- A **SHAP** explainer integration to visually present feature contributions in predicting the risk assessment.
+- **Sector Mapping Expansion** which links event types to distinct pain points for sectors like Banking, IT, FMCG, Logistics, and Energy.
+
+The frontend will be updated with a new "Sandbox" interface for policy inputs and an "Event Drill-Down" view inside the Dashboard.
+
+## 2. User Review Required
+
+> [!CAUTION]
+> Integrating `spaCy`, `SentenceBERT`, `XGBoost`, and `SHAP` in the backend requires installing heavy localized dependencies. 
+> I notice the current virtual environment does not contain these libraries. I plan to run `pip install xgboost sentence-transformers spacy shap` and download the Spacy language model as part of the execution.
+> Are you okay with this increasing the footprint of the backend significantly?
+
+> [!WARNING]
+> Training authentic models for XGBoost, Random Forest, and Logistic Regression normally requires thousands of labeled examples. Given the context (a Sandbox/PoC), I will expand `train_models.py` to generate synthetic training data for these algorithms to establish an end-to-end working ML pipeline.
+
+## 3. Proposed Changes
+
+### Backend - Machine Learning Layer
+
+#### [MODIFY] [train_models.py](file:///c:/Users/Ayush/OneDrive/Documents/fintech_ai_project/backend/train_models.py)
+- Refactor the code to train three separate sub-models using synthetic data generation logic:
+  - **Model 1**: XGBoost Classifier for Event Type ($\tau$).
+  - **Model 2**: Random Forest Classifier for Risk Severity ($\rho$).
+  - **Model 3**: Logistic Regression (with probability calibration) for Impact Duration ($\delta$).
+- Generate dummy feature sets and SHAP explainer baseline data to export into pickel format.
+
+#### [NEW] [ml_pipeline.py](file:///c:/Users/Ayush/OneDrive/Documents/fintech_ai_project/backend/ml/ml_pipeline.py)
+- Create a dedicated module invoking `spaCy` to extract Actor/Action/Object tuples.
+- Initialize `sentence-transformers/all-MiniLM-L6-v2` to convert text into embeddings.
+- Compute Sector Sensitivity Score ($S$) by running dot products between the embeddings and an affinity matrix for the 5 target sectors.
+- Generate SHAP values for the Explainability Layer.
+
+#### [MODIFY] [prediction_service.py](file:///c:/Users/Ayush/OneDrive/Documents/fintech_ai_project/backend/services/prediction_service.py)
+- Remove existing rule-based `predict_risk` and `predict_duration`.
+- Bridge API endpoints with `ml_pipeline.py` and the newly trained pickle models to formulate the structured formulation $R = (\tau, \rho, \delta, S)$.
+
+### Backend - API Routes
+
+#### [NEW] [sector_mapping.py](file:///c:/Users/Ayush/OneDrive/Documents/fintech_ai_project/backend/services/sector_mapping.py)
+- Implement static mappings connecting Predicted Event Types to specific domain pain points (e.g., Banking -> "Interest Rate Channel").
+
+#### [MODIFY] [events.py](file:///c:/Users/Ayush/OneDrive/Documents/fintech_ai_project/backend/routes/events.py)
+- Add a new `POST /sandbox` endpoint specifically for synthetic "Policy Notice" inputs.
+- Ensure the endpoint returns all data points: the full Risk Assessment tuple $R$, the NLP extract tuples, Map linkages, and SHAP feature importance output.
+
+### Frontend - React App
+
+#### [NEW] [Sandbox.jsx](file:///c:/Users/Ayush/OneDrive/Documents/fintech_ai_project/frontend/src/pages/Sandbox.jsx)
+- Build a new page component with MUI components wrapping a Textarea drafted for Policy Makers.
+- Include submit listeners that execute the sandbox POST endpoint.
+- Render results in a styled format featuring the Structural Risk Assessment output.
+
+#### [MODIFY] [App.jsx](file:///c:/Users/Ayush/OneDrive/Documents/fintech_ai_project/frontend/src/App.jsx)
+- Register `Sandbox.jsx` in React Router.
+- Add an integrated button/link pointing to the Sandbox page in the navigation bar/sidebar.
+
+#### [MODIFY] [Dashboard.jsx](file:///c:/Users/Ayush/OneDrive/Documents/fintech_ai_project/frontend/src/pages/Dashboard.jsx)
+- Introduce an Event Insight Drill-down (via MUI Modal or inline ExpansionPanel) when a listed event is clicked.
+- Surface NLP tuples in a chip/badge array.
+- Create a reusable Waterfall Chart component leveraging `recharts` to render the SHAP values.
+- Explicitly output Confidence Scores and the related Sector Pain Points.
+
+## 4. Open Questions
+
+1. Are you satisfied with utilizing `recharts` (which the project already has installed) to build a custom visual representation for the SHAP Waterfall chart, rather than using an exact python-generated image of a SHAP chart?
+2. By default, I will seed `train_models.py` with an expanded synthetic dataset so the advanced models can train accurately right off the bat. Is there a specific dataset CSV or API you wish to inject instead?
+
+## 5. Verification Plan
+
+### Automated/System Setup
+1. **Dependency Installation**: Switch directory into backend, run `pip install xgboost sentence-transformers spacy shap` and `python -m spacy download en_core_web_sm`.
+2. **Model Training**: Run `python train_models.py` to overwrite existing models, create necessary pickle files, and test pipeline throughput.
+
+### Manual Verification
+1. Open the UI, navigate to the newly added **Sandbox Page**. Type out a synthetic policy string: *"The central bank increases liquidity reserve requirements for retail banks by 200 bps."* Check that NLP tuples (Bank, Increases, Reserve Requirements), sector mappings (Banking -> Liquidity Reserves), and the detailed risk assessment are displayed.
+2. In the **Dashboard**, interact with an event to pop up the newly created Drill-Down section. Confirm `recharts`-powered Waterfall chart illustrates exact SHAP feature scoring and impact factors correctly. Ensure Logistic Regression Confidence factor is visible.

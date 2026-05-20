@@ -4,8 +4,9 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
-import Settings from './pages/Settings';  // ✅ YEH IMPORT HO NA CHAHIYE
+import Settings from './pages/Settings';
 import Reports from './pages/Reports';
+import Sandbox from './pages/Sandbox';
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -43,6 +44,14 @@ function AppRoutes() {
         element={
           <ProtectedRoute>   {/* ✅ PROTECTED ROUTE HO NA CHAHIYE */}
             <Settings />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/sandbox"
+        element={
+          <ProtectedRoute>
+            <Sandbox />
           </ProtectedRoute>
         }
       />
